@@ -22,6 +22,8 @@
         <module>module-catalog</module>
         <module>module-upload</module>
         <module>module-orchestration</module>
+        <module>module-live</module>
+        <module>module-chat</module>
         <module>control-plane-app</module>
     </modules>
 </project>

@@ -46,6 +46,16 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
+            <groupId>com.superemit</groupId>
+            <artifactId>module-live</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.superemit</groupId>
+            <artifactId>module-chat</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
         </dependency>
