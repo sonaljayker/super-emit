@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { api, ApiResponse, VideoDto } from '../api/client';
+import { VideoCard } from '../components/VideoCard';
 
 export function HomePage() {
   const [videos, setVideos] = useState<VideoDto[]>([]);
@@ -24,23 +24,7 @@ export function HomePage() {
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
           {videos.map((v) => (
-            <Link
-              key={v.id}
-              to={`/watch/${v.id}`}
-              style={{ textDecoration: 'none', color: 'inherit', background: '#1a1a1a', borderRadius: 8, overflow: 'hidden' }}
-            >
-              <div style={{ height: 160, background: '#272727', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {v.thumbnailUrl ? (
-                  <img src={v.thumbnailUrl} alt={v.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                ) : (
-                  <span style={{ color: '#888' }}>{v.status}</span>
-                )}
-              </div>
-              <div style={{ padding: 12 }}>
-                <div style={{ fontWeight: 600 }}>{v.title}</div>
-                <div style={{ fontSize: 12, color: '#aaa', marginTop: 4 }}>{v.viewCount} views</div>
-              </div>
-            </Link>
+            <VideoCard key={v.id} video={v} />
           ))}
         </div>
       )}

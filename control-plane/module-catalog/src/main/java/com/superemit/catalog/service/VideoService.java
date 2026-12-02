@@ -7,6 +7,7 @@ import com.superemit.catalog.repository.VideoRepository;
 import com.superemit.channel.domain.ChannelEntity;
 import com.superemit.channel.repository.ChannelRepository;
 import com.superemit.channel.service.ChannelService;
+import com.superemit.channel.service.SubscriptionService;
 import com.superemit.common.api.ApiException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -25,17 +26,23 @@ public class VideoService {
     private final VideoRenditionRepository renditionRepository;
     private final ChannelService channelService;
     private final ChannelRepository channelRepository;
+    private final SubscriptionService subscriptionService;
+    private final WatchHistoryService watchHistoryService;
 
     public VideoService(
             VideoRepository videoRepository,
             VideoRenditionRepository renditionRepository,
             ChannelService channelService,
-            ChannelRepository channelRepository
+            ChannelRepository channelRepository,
+            SubscriptionService subscriptionService,
+            WatchHistoryService watchHistoryService
     ) {
         this.videoRepository = videoRepository;
         this.renditionRepository = renditionRepository;
         this.channelService = channelService;
         this.channelRepository = channelRepository;
+        this.subscriptionService = subscriptionService;
+        this.watchHistoryService = watchHistoryService;
     }
 
     @Transactional(readOnly = true)
@@ -92,6 +99,52 @@ public class VideoService {
     }
 
     @Transactional(readOnly = true)
+    public List<VideoDto> trendingFeed(int limit) {
+        int safeLimit = Math.min(Math.max(limit, 1), 50);
+        return videoRepository.findTrendingVideos(PageRequest.of(0, safeLimit))
+                .stream()
+                .map(VideoDto::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<VideoDto> subscriptionsFeed(UUID userId, int limit) {
+        List<UUID> channelIds = subscriptionService.listSubscribedChannelIds(userId);
+        if (channelIds.isEmpty()) {
+            return List.of();
+        }
+        int safeLimit = Math.min(Math.max(limit, 1), 50);
+        return videoRepository.findByChannelIdInAndStatusAndVisibilityOrderByPublishedAtDesc(
+                        channelIds, "READY", "PUBLIC", PageRequest.of(0, safeLimit))
+                .stream()
+                .map(VideoDto::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<VideoDto> channelVideos(UUID channelId, int limit) {
+        int safeLimit = Math.min(Math.max(limit, 1), 50);
+        return videoRepository.findByChannelIdAndStatusAndVisibilityOrderByPublishedAtDesc(
+                        channelId, "READY", "PUBLIC", PageRequest.of(0, safeLimit))
+                .stream()
+                .map(VideoDto::from)
+                .toList();
+    }
+
+    @Transactional
+    public long recordView(UUID videoId, UUID userIdOrNull) {
+        VideoEntity video = videoRepository.findById(videoId)
+                .filter(v -> !"DELETED".equals(v.getStatus()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Video not found: " + videoId));
+        video.setViewCount(video.getViewCount() + 1);
+        videoRepository.save(video);
+        if (userIdOrNull != null) {
+            watchHistoryService.recordWatch(userIdOrNull, videoId, 0);
+        }
+        return video.getViewCount();
+    }
+
+    @Transactional(readOnly = true)
     public List<VideoDto> studioVideos(UUID userId) {
         List<UUID> channelIds = channelRepository.findByOwnerUserId(userId).stream()
                 .map(ChannelEntity::getId)
@@ -133,6 +186,7 @@ public class VideoService {
             Integer durationSeconds,
             long viewCount,
             long likeCount,
+            long commentCount,
             List<String> tags,
             Instant publishedAt,
             Instant createdAt
@@ -141,7 +195,7 @@ public class VideoService {
             return new VideoDto(
                     v.getId(), v.getChannelId(), v.getTitle(), v.getDescription(), v.getStatus(), v.getVisibility(),
                     v.getHlsMasterUrl(), v.getThumbnailUrl(), v.getDurationSeconds(), v.getViewCount(), v.getLikeCount(),
-                    parseTags(v.getTagsCsv()), v.getPublishedAt(), v.getCreatedAt()
+                    v.getCommentCount(), parseTags(v.getTagsCsv()), v.getPublishedAt(), v.getCreatedAt()
             );
         }
     }

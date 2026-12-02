@@ -25,6 +25,7 @@ export interface VideoDto {
   durationSeconds?: number;
   viewCount: number;
   likeCount: number;
+  commentCount: number;
   tags: string[];
   publishedAt?: string;
   createdAt: string;
@@ -36,6 +37,69 @@ export interface RenditionDto {
   height: number;
   bitrateBps: number;
   playlistUrl: string;
+}
+
+export interface ChannelDto {
+  id: string;
+  ownerUserId: string;
+  handle: string;
+  name: string;
+  description?: string;
+  avatarUrl?: string;
+  bannerUrl?: string;
+  subscriberCount: number;
+  videoCount: number;
+  verified: boolean;
+}
+
+export interface ReactionSummaryDto {
+  likeCount: number;
+  dislikeCount: number;
+  userReaction: 'LIKE' | 'DISLIKE' | 'NONE';
+}
+
+export interface SubscriptionStatusDto {
+  subscribed: boolean;
+  subscriberCount: number;
+}
+
+export interface CommentDto {
+  id: string;
+  videoId: string;
+  userId: string;
+  authorName: string;
+  authorAvatarUrl?: string;
+  parentCommentId?: string;
+  body: string;
+  likeCount: number;
+  createdAt: string;
+  replies: CommentDto[];
+}
+
+export interface PlaylistDto {
+  id: string;
+  ownerUserId: string;
+  title: string;
+  description?: string;
+  visibility: string;
+  itemCount: number;
+  createdAt: string;
+}
+
+export interface PlaylistDetailDto {
+  playlist: PlaylistDto;
+  videos: VideoDto[];
+}
+
+export interface WatchHistoryItemDto {
+  video: VideoDto;
+  progressSeconds: number;
+  watchedAt: string;
+}
+
+export interface SearchResponse {
+  videos: VideoDto[];
+  channels: ChannelDto[];
 }
 
 export interface ApiResponse<T> {
