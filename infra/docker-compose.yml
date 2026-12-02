@@ -91,6 +91,17 @@ services:
       RAW_BUCKET: super-emit-raw
       PUBLIC_BUCKET: super-emit-public
 
+  mediamtx:
+    build:
+      context: ../media-plane/live-ingest
+      dockerfile: Dockerfile
+    container_name: super-emit-mediamtx
+    profiles: ["live"]
+    ports:
+      - "1935:1935"
+      - "8888:8888"
+      - "8890:8890/udp"
+
 volumes:
   pg_data:
   minio_data:

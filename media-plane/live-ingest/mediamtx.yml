@@ -1,0 +1,17 @@
+logLevel: info
+rtmp: yes
+rtmpAddress: :1935
+srt: yes
+srtAddress: :8890
+hls: yes
+hlsAddress: :8888
+hlsVariant: lowLatency
+hlsSegmentDuration: 1s
+hlsPartDuration: 200ms
+
+authMethod: http
+authHTTPAddress: http://host.docker.internal:8080/api/v1/internal/live/auth
+
+paths:
+  "~^live/(.+)$":
+    runOnUnpublish: curl -s -X POST http://host.docker.internal:8080/api/v1/internal/live/unpublish -H "Content-Type: application/json" -d "{\"streamKey\":\"$MTX_PATH\"}"

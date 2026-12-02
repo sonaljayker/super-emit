@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/api/client.ts","./src/pages/authpage.tsx","./src/pages/homepage.tsx","./src/pages/uploadpage.tsx","./src/pages/watchpage.tsx","./src/player/hlsplayer.tsx"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/api/client.ts","./src/pages/authpage.tsx","./src/pages/homepage.tsx","./src/pages/livestreampage.tsx","./src/pages/studiolivepage.tsx","./src/pages/uploadpage.tsx","./src/pages/watchpage.tsx","./src/player/hlsplayer.tsx"],"version":"5.9.3"}
